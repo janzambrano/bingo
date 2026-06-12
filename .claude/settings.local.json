@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(python --version)",
+      "PowerShell(pip --version)",
+      "WebFetch(domain:huggingface.co)",
+      "mcp__Claude_Preview__preview_start",
+      "WebFetch(domain:elevenlabs.io)",
+      "WebFetch(domain:pypi.org)",
+      "PowerShell(Get-ChildItem \"C:\\\\Users\\\\JANCZ\\\\Desktop\\\\Proyectos Antigravity\\\\Bingo\\\\bingo-venezolano-web\\\\voice-datasets\\\\Heberto El Maracucho\\\\raw_mp3\" | Select-Object Name, @{N=\"MB\";E={[math]::Round\\($_.Length/1MB,1\\)}})",
+      "PowerShell(\\(Get-Content \"C:\\\\Users\\\\JANCZ\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-JANCZ-Desktop-Proyectos-Antigravity-Bingo-bingo-venezolano-web\\\\1857fe61-abd1-415e-93dd-9867eff7d0a1\\\\tasks\\\\be8xp5uu3.output\" -Tail 20\\))"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+.history-panel .history-list {
+  max-height: 42vh;
+  overflow-y: auto;
+  align-content: flex-start;
+}
+
+.history-panel .history-ball {
+  flex: 0 0 auto;
+}

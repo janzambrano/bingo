@@ -1,0 +1,10 @@
+{
+  "name": "Bingo Venezolano",
+  "short_name": "Bingo VE",
+  "description": "Bombo digital PWA para bingo 90, bingo 75, animalitos y modo TV.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fff7ed",
+  "theme_color": "#e11d48",
+  "icons": [{ "src": "/pwa-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

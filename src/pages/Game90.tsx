@@ -1,0 +1,89 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { BallDisplay } from '../components/BallDisplay';
+import { BingoBoard90 } from '../components/BingoBoard90';
+import { ControlPanel } from '../components/ControlPanel';
+import { HistoryPanel } from '../components/HistoryPanel';
+import { TvLinkPanel } from '../components/TvLinkPanel';
+import { getAnimalito, getSpokenAnimalito, type AnimalitosConfig } from '../data/animalitos';
+import { useAutoDraw } from '../hooks/useAutoDraw';
+import { useBingoGame } from '../hooks/useBingoGame';
+import { useSpeech } from '../hooks/useSpeech';
+import type { AppSettings } from '../hooks/useSettings';
+import { pickAfterBallPhraseId } from '../services/localAudioService';
+import { updateTvSession, createTvSession } from '../services/tvSessionService';
+
+export function Game90({ settings, animalitosConfig }: { settings: AppSettings; animalitosConfig: AnimalitosConfig }) {
+  const game = useBingoGame(90);
+  const speech = useSpeech(settings);
+  const [autoPlaying, setAutoPlaying] = useState(false);
+  const [tvCode, setTvCode] = useState<string | null>(null);
+  const eventIdRef = useRef(0);
+  const currentAnimalito = game.state.currentBall ? getAnimalito(game.state.currentBall, animalitosConfig) : '';
+
+  useEffect(() => {
+    let active = true;
+    createTvSession(90).then((session) => { if (active) setTvCode(session?.code ?? null); });
+    return () => { active = false; };
+  }, []);
+
+  const publishTv = useCallback((ball: number | null, animalito: string, drawnBalls: number[], status: string, phraseId: number | null, isNewEvent = false) => {
+    if (!tvCode) return;
+    if (isNewEvent) eventIdRef.current += 1;
+    void updateTvSession(tvCode, { mode: 90, currentBall: ball, currentAnimalito: animalito, drawnBalls, status, voice: settings.voice, audioOutput: settings.audioOutput, lastEventId: eventIdRef.current, phraseId });
+  }, [settings.audioOutput, settings.voice, tvCode]);
+
+  useEffect(() => {
+    if (!tvCode) return;
+    const interval = setInterval(() => {
+      publishTv(game.state.currentBall, currentAnimalito, game.state.drawnBalls, game.state.status, null, false);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [tvCode, game.state.currentBall, game.state.drawnBalls, game.state.status, currentAnimalito, publishTv]);
+
+  const draw = useCallback(async () => {
+    const ball = game.draw();
+    if (!ball) { setAutoPlaying(false); return; }
+    const animalito = getSpokenAnimalito(ball, animalitosConfig);
+    const drawnBalls = [...game.state.drawnBalls, ball];
+    const phraseId = settings.soundEnabled && settings.hebertoPhrasesEnabled ? await pickAfterBallPhraseId(settings.voice, settings.hebertoPhraseProbability / 100) : null;
+    publishTv(ball, animalito, drawnBalls, 'playing', phraseId, true);
+    await speech.speakBall(ball, animalito);
+    await speech.speakAfterBallPhrase(phraseId);
+  }, [animalitosConfig, game, publishTv, settings.hebertoPhraseProbability, settings.hebertoPhrasesEnabled, settings.soundEnabled, settings.voice, speech]);
+
+  const repeatFullHistory = () => {
+    if (game.state.drawnBalls.length === 0) return;
+    const historyText = game.state.drawnBalls.map((ball) => `Bolita numero ${ball}, ${getSpokenAnimalito(ball, animalitosConfig)}`).join('. ');
+    void speech.speakText(`Repito todo el historial. ${historyText}.`);
+  };
+
+  const claimBingo = async () => {
+    if (game.state.drawnBalls.length === 0) return;
+    setAutoPlaying(false);
+    game.claimBingo();
+    game.pause();
+    publishTv(game.state.currentBall, currentAnimalito, game.state.drawnBalls, 'bingo_claimed', null, true);
+    
+    const playedPhrase = await speech.speakBingoWinPhrase();
+    if (!playedPhrase) {
+      await speech.speakText('Cantaron bingo. Pausamos para verificar si es real.');
+    }
+  };
+
+  const resetGame = () => {
+    setAutoPlaying(false);
+    game.reset();
+    publishTv(null, '', [], 'idle', null, true);
+  };
+
+  useAutoDraw(autoPlaying, settings.turboMode ? 3 : settings.drawIntervalSeconds, game.state.status === 'paused', () => draw());
+  return (
+    <main className="game-layout">
+      <BallDisplay ball={game.state.currentBall} animalito={currentAnimalito} recentBalls={game.state.drawnBalls} />
+      <ControlPanel status={game.state.status} autoPlaying={autoPlaying} onDraw={() => void draw()} onToggleAuto={() => setAutoPlaying((current) => !current)} onReset={resetGame} onRepeatAll={repeatFullHistory} onRepeatLast={() => game.state.currentBall && void speech.repeatLastBall(game.state.currentBall)} onBingo={() => void claimBingo()} />
+      <div className="status-strip"><span>Estado: {game.state.status}</span><span>Progreso: {game.progress}%</span><span>Sin repetidas: {game.noRepeats ? 'Si' : 'No'}</span></div>
+      <div className="content-grid"><BingoBoard90 drawnBalls={game.state.drawnBalls} /><HistoryPanel balls={game.state.drawnBalls} /></div>
+      <TvLinkPanel code={tvCode} mode={90} />
+    </main>
+  );
+}

@@ -1,0 +1,71 @@
+.bingo-card-75 {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 238px);
+  border: 6px solid #0f766e;
+  border-radius: 0;
+  padding: 0.45rem 0.45rem 0.35rem;
+  overflow: hidden;
+  background: #0f766e;
+  color: white;
+  box-shadow: none;
+}
+
+.bingo-card-75 .card-letters {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  margin: 0 0 0.35rem;
+}
+
+.bingo-card-75 .card-letters span {
+  display: grid;
+  place-items: center;
+  min-height: 2rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: white;
+  font-size: 1.8rem;
+  line-height: 1;
+  font-weight: 1000;
+}
+
+.bingo-card-75 .card75 {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1px;
+  border: 1px solid #0f766e;
+  background: #0f766e;
+}
+
+.bingo-card-75 .card75 span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: white;
+  color: #050505;
+  font-size: 1.7rem;
+  line-height: 1;
+  font-weight: 1000;
+}
+
+.bingo-card-75 .free-cell i {
+  display: block;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0 12%, #facc15 13% 48%, #e11d48 49% 100%);
+  box-shadow: inset 0 -0.12rem 0 rgba(0, 0, 0, 0.14);
+}
+
+@media print {
+  .bingo-card-75 {
+    width: 2.5in;
+  }
+}

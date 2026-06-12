@@ -1,0 +1,38 @@
+{
+    "name": "bingo-venezolano-backend",
+    "private": true,
+    "version": "0.1.0",
+    "type": "module",
+    "scripts": {
+        "dev": "tsx watch src/server.ts",
+        "build": "tsc -p tsconfig.json",
+        "start": "node dist/server.js",
+        "generate:audio:edge": "tsx src/scripts/generate-audio.ts",
+        "generate:audio:piper": "tsx src/scripts/generate-piper-audio.ts",
+        "generate:audio": "tsx src/scripts/generate-audio.ts",
+        "prepare:voice:heberto": "tsx src/scripts/prepare-heberto-dataset.ts",
+        "generate:cartesia:numbers": "node generate-bingo-audios.js",
+        "generate:cartesia:animalitos": "node generate-animalitos.js animalitos-cartesia.json",
+        "generate:cartesia:phrases": "node generate-after-ball-phrases.js"
+    },
+    "dependencies": {
+        "axios": "^1.17.0",
+        "cors": "^2.8.5",
+        "dotenv": "^17.2.3",
+        "edge-tts": "^1.0.1",
+        "express": "^5.2.1",
+        "express-rate-limit": "^8.2.1",
+        "ffmpeg-static": "^5.3.0",
+        "ffprobe-static": "^3.1.0",
+        "msedge-tts": "^2.0.5",
+        "openai": "^6.10.0"
+    },
+    "devDependencies": {
+        "@types/cors": "^2.8.19",
+        "@types/express": "^5.0.6",
+        "@types/node": "^24.12.3",
+        "ts-node-dev": "^2.0.0",
+        "tsx": "^4.22.4",
+        "typescript": "~6.0.2"
+    }
+}

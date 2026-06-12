@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "text": "¡Epa, epa, epa! ¡Pará la música que alguien pegó el grito!",
+    "file": "/audio/cartesia-heberto/bingo-win/001.mp3"
+  },
+  {
+    "id": 2,
+    "text": "¡Vergación compadre! Parece que tenemos candidato a millonario.",
+    "file": "/audio/cartesia-heberto/bingo-win/002.mp3"
+  },
+  {
+    "id": 3,
+    "text": "¡Ajá! Que nadie marque más nada, tenemos un bingo en proceso.",
+    "file": "/audio/cartesia-heberto/bingo-win/003.mp3"
+  },
+  {
+    "id": 4,
+    "text": "¡Atención mi gente! Acaban de sonar la palabra mágica.",
+    "file": "/audio/cartesia-heberto/bingo-win/004.mp3"
+  },
+  {
+    "id": 5,
+    "text": "¡Nojoda! Se prendió este rancho, tenemos un posible ganador.",
+    "file": "/audio/cartesia-heberto/bingo-win/005.mp3"
+  },
+  {
+    "id": 6,
+    "text": "¡Epa primo! Congelamos la partida mientras revisamos ese cartón.",
+    "file": "/audio/cartesia-heberto/bingo-win/006.mp3"
+  },
+  {
+    "id": 7,
+    "text": "¡Ajá mi reina! Parece que alguien vino a cobrar hoy.",
+    "file": "/audio/cartesia-heberto/bingo-win/007.mp3"
+  },
+  {
+    "id": 8,
+    "text": "¡Que nadie se me mueva! Vamos a verificar ese cartón remardito.",
+    "file": "/audio/cartesia-heberto/bingo-win/008.mp3"
+  },
+  {
+    "id": 9,
+    "text": "¡Atención atención! Tenemos un valiente que dice que ya ganó.",
+    "file": "/audio/cartesia-heberto/bingo-win/009.mp3"
+  },
+  {
+    "id": 10,
+    "text": "¡Vergación! Esa suerte cayó más rápido de lo esperado.",
+    "file": "/audio/cartesia-heberto/bingo-win/010.mp3"
+  },
+  {
+    "id": 11,
+    "text": "¡Paren las máquinas compae! Vamos a revisar ese bingo.",
+    "file": "/audio/cartesia-heberto/bingo-win/011.mp3"
+  },
+  {
+    "id": 12,
+    "text": "¡Ajá mi gente! Crucen los dedos porque puede haber premio.",
+    "file": "/audio/cartesia-heberto/bingo-win/012.mp3"
+  }
+]

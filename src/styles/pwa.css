@@ -1,0 +1,74 @@
+.pwa-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.pwa-hero {
+  display: grid;
+  gap: 0.8rem;
+  color: white;
+  background: linear-gradient(125deg, #e11d48 0%, #f97316 48%, #0f766e 100%);
+  border: 0;
+}
+
+.pwa-hero h1 {
+  margin: 0;
+  font-size: clamp(2.2rem, 7vw, 5.4rem);
+  line-height: 0.95;
+}
+
+.pwa-hero p {
+  max-width: 62ch;
+  margin: 0;
+  font-weight: 700;
+  font-size: clamp(1rem, 2vw, 1.25rem);
+}
+
+.pwa-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.35rem;
+}
+
+.pwa-status-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.pwa-status-card {
+  display: grid;
+  gap: 0.4rem;
+  min-height: 7rem;
+  align-content: center;
+}
+
+.pwa-status-card strong {
+  color: #475467;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+}
+
+.pwa-status-card span {
+  color: #101828;
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  font-weight: 1000;
+}
+
+.pwa-note {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.pwa-note p {
+  margin: 0;
+  color: #475467;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .pwa-status-grid {
+    grid-template-columns: 1fr;
+  }
+}
