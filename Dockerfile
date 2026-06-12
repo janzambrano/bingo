@@ -7,11 +7,11 @@ COPY package.json package-lock.json ./
 COPY backend/package.json backend/
 
 # Instalar dependencias del frontend
-RUN npm install
+RUN npm install --legacy-peer-deps
 
 # Instalar dependencias del backend
 WORKDIR /app/backend
-RUN npm install
+RUN npm install --legacy-peer-deps
 
 # Copiar todo el código fuente
 WORKDIR /app
