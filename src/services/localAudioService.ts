@@ -125,10 +125,23 @@ export const playAfterBallPhraseById = async (phraseId: number, volume: number, 
   return playUrl(phrase.file, volume, rate);
 };
 
+export const pickBingoWinPhraseId = async (voice: VoiceId): Promise<number | null> => {
+  if (voice !== 'cartesia_heberto') return null;
+  const phrases = await loadBingoWinPhrases();
+  if (phrases.length === 0) return null;
+  const phrase = phrases[Math.floor(Math.random() * phrases.length)];
+  return Number(phrase.id);
+};
+
+export const playBingoWinPhraseById = async (phraseId: number, volume: number, rate = 1.0): Promise<boolean> => {
+  const phrases = await loadBingoWinPhrases();
+  const phrase = phrases.find((entry) => Number(entry.id) === phraseId);
+  if (!phrase) return false;
+  return playUrl(phrase.file, volume, rate);
+};
+
 export const playRandomBingoWinPhrase = async (voice: VoiceId, volume: number, rate = 1.0): Promise<boolean> => {
   if (voice !== 'cartesia_heberto') return false;
-  const phrases = await loadBingoWinPhrases();
-  if (phrases.length === 0) return false;
-  const phrase = phrases[Math.floor(Math.random() * phrases.length)];
-  return playUrl(phrase.file, volume, rate);
+  const phraseId = await pickBingoWinPhraseId(voice);
+  return phraseId ? playBingoWinPhraseById(phraseId, volume, rate) : false;
 };

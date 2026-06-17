@@ -57,7 +57,6 @@ export function Pwa() {
   return (
     <main className="page pwa-page">
       <section className="panel pwa-hero">
-        <span className="eyebrow">Bombo digital PWA</span>
         <h1>Instalar Bingo Venezolano</h1>
         <p>Usa el bingo como app en el telefono, con pantalla completa y recursos guardados para cargar mas rapido.</p>
         <div className="pwa-actions">

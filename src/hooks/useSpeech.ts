@@ -7,6 +7,6 @@ export const useSpeech = (settings: AppSettings) => ({
   repeatLastBall: (ballNumber: number, letter?: string) => repeatLastBall(ballNumber, settings, letter),
   speakText: (text: string) => speakText(text, settings),
   speakDynamicText: (text: string) => speakDynamicText(text, settings),
-  speakBingoWinPhrase: () => speakBingoWinPhrase(settings),
+  speakBingoWinPhrase: (phraseId?: number | null) => speakBingoWinPhrase(settings, phraseId),
   stopSpeech: () => window.speechSynthesis?.cancel(),
 });

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BallDisplay } from '../components/BallDisplay';
 import { HistoryPanel } from '../components/HistoryPanel';
 import { fetchTvSession, type TvSessionState } from '../services/tvSessionService';
-import { playAfterBallPhraseById, playLocalBallAudio } from '../services/localAudioService';
+import { playAfterBallPhraseById, playBingoWinPhraseById, playLocalBallAudio } from '../services/localAudioService';
 
 export function LinkedTV({ code }: { code: string }) {
   const [session, setSession] = useState<TvSessionState | null>(null);
@@ -31,8 +31,13 @@ export function LinkedTV({ code }: { code: string }) {
     queueRef.current = queueRef.current
       .catch(() => undefined)
       .then(async () => {
+        if (next.audioEvent === 'bingo') {
+          if (next.phraseId) await playBingoWinPhraseById(next.phraseId, 1);
+          return;
+        }
+
         if (next.currentBall) await playLocalBallAudio(next.currentBall, next.voice, 1);
-        if (next.phraseId) await playAfterBallPhraseById(next.phraseId, 1);
+        if (next.audioEvent === 'ball' && next.phraseId) await playAfterBallPhraseById(next.phraseId, 1);
       });
   };
 

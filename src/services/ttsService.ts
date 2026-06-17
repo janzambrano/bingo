@@ -1,5 +1,5 @@
 import type { AppSettings } from '../hooks/useSettings';
-import { pickAfterBallPhraseId, playAfterBallPhraseById, playGeneratedCommentary, playLocalBallAudio, playRandomBingoWinPhrase } from './localAudioService';
+import { pickAfterBallPhraseId, playAfterBallPhraseById, playBingoWinPhraseById, playGeneratedCommentary, playLocalBallAudio, playRandomBingoWinPhrase } from './localAudioService';
 
 const getBestVoice = (): SpeechSynthesisVoice | null => {
   const voices = window.speechSynthesis?.getVoices?.() ?? [];
@@ -44,8 +44,8 @@ export const speakBall = async (ballNumber: number, _animalito: string, settings
 };
 
 export const speakAfterBallPhrase = async (settings: AppSettings, phraseId?: number | null): Promise<number | null> => {
-  if (!settings.soundEnabled || !settings.hebertoPhrasesEnabled || settings.voice !== 'cartesia_heberto') return null;
-  const selectedPhraseId = phraseId === undefined ? await pickAfterBallPhraseId(settings.voice, settings.hebertoPhraseProbability / 100) : phraseId;
+  if (!settings.soundEnabled || !settings.hebertoPhrasesEnabled) return null;
+  const selectedPhraseId = phraseId === undefined ? await pickAfterBallPhraseId('cartesia_heberto', settings.hebertoPhraseProbability / 100) : phraseId;
   if (selectedPhraseId && settings.audioOutput !== 'tv') await playAfterBallPhraseById(selectedPhraseId, settings.volume, settings.rate);
   return selectedPhraseId;
 };
@@ -62,7 +62,8 @@ export const repeatLastBall = async (ballNumber: number, settings: AppSettings, 
   if (!playedLocal) console.warn(`No local ball audio found for repeat ${settings.voice}/${ballNumber}.`);
 };
 
-export const speakBingoWinPhrase = async (settings: AppSettings): Promise<boolean> => {
-  if (!settings.soundEnabled || settings.audioOutput === 'tv' || settings.voice !== 'cartesia_heberto') return false;
-  return playRandomBingoWinPhrase(settings.voice, settings.volume, settings.rate);
+export const speakBingoWinPhrase = async (settings: AppSettings, phraseId?: number | null): Promise<boolean> => {
+  if (!settings.soundEnabled || settings.audioOutput === 'tv') return false;
+  if (phraseId) return playBingoWinPhraseById(phraseId, settings.volume, settings.rate);
+  return playRandomBingoWinPhrase('cartesia_heberto', settings.volume, settings.rate);
 };

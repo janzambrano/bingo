@@ -1,6 +1,7 @@
 import { Router } from 'express';
 
 type AudioOutput = 'device' | 'tv' | 'both';
+type AudioEvent = 'ball' | 'bingo' | null;
 
 interface SessionState {
   code: string;
@@ -12,6 +13,7 @@ interface SessionState {
   voice: string;
   audioOutput: AudioOutput;
   lastEventId: number;
+  audioEvent?: AudioEvent;
   phraseId?: number | null;
   updatedAt: number;
 }
@@ -42,6 +44,7 @@ sessionsRouter.post('/', (req, res) => {
     voice: 'paola',
     audioOutput: 'device',
     lastEventId: 0,
+    audioEvent: null,
     phraseId: null,
     updatedAt: Date.now(),
   };
@@ -59,6 +62,9 @@ sessionsRouter.put('/:code', (req, res) => {
   const code = req.params.code.toUpperCase();
   const current = sessions.get(code);
   if (!current) return res.status(404).json({ error: 'Session not found' });
+  const incomingLastEventId = Number.isInteger(req.body?.lastEventId) ? req.body.lastEventId : current.lastEventId;
+  const hasNewAudioEvent = ['ball', 'bingo'].includes(req.body?.audioEvent);
+  const isSameEventSync = incomingLastEventId === current.lastEventId && !hasNewAudioEvent;
   const next: SessionState = {
     ...current,
     currentBall: Number.isInteger(req.body?.currentBall) ? req.body.currentBall : null,
@@ -67,8 +73,9 @@ sessionsRouter.put('/:code', (req, res) => {
     status: typeof req.body?.status === 'string' ? req.body.status : current.status,
     voice: typeof req.body?.voice === 'string' ? req.body.voice : current.voice,
     audioOutput: ['device', 'tv', 'both'].includes(req.body?.audioOutput) ? req.body.audioOutput : current.audioOutput,
-    phraseId: Number.isInteger(req.body?.phraseId) ? req.body.phraseId : null,
-    lastEventId: Number.isInteger(req.body?.lastEventId) ? req.body.lastEventId : current.lastEventId,
+    audioEvent: hasNewAudioEvent ? req.body.audioEvent : isSameEventSync ? current.audioEvent : null,
+    phraseId: Number.isInteger(req.body?.phraseId) ? req.body.phraseId : isSameEventSync ? current.phraseId : null,
+    lastEventId: incomingLastEventId,
     updatedAt: Date.now(),
   };
   sessions.set(code, next);

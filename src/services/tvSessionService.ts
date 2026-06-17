@@ -11,6 +11,7 @@ export interface TvSessionState {
   voice: VoiceId;
   audioOutput: AudioOutput;
   lastEventId: number;
+  audioEvent?: 'ball' | 'bingo' | null;
   phraseId?: number | null;
   updatedAt: number;
 }

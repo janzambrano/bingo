@@ -9,7 +9,7 @@ import { useAutoDraw } from '../hooks/useAutoDraw';
 import { useBingoGame } from '../hooks/useBingoGame';
 import { useSpeech } from '../hooks/useSpeech';
 import type { AppSettings } from '../hooks/useSettings';
-import { pickAfterBallPhraseId } from '../services/localAudioService';
+import { pickAfterBallPhraseId, pickBingoWinPhraseId } from '../services/localAudioService';
 import { updateTvSession, createTvSession } from '../services/tvSessionService';
 
 export function Game90({ settings, animalitosConfig }: { settings: AppSettings; animalitosConfig: AnimalitosConfig }) {
@@ -26,16 +26,16 @@ export function Game90({ settings, animalitosConfig }: { settings: AppSettings; 
     return () => { active = false; };
   }, []);
 
-  const publishTv = useCallback((ball: number | null, animalito: string, drawnBalls: number[], status: string, phraseId: number | null, isNewEvent = false) => {
+  const publishTv = useCallback((ball: number | null, animalito: string, drawnBalls: number[], status: string, phraseId: number | null, audioEvent: 'ball' | 'bingo' | null = null, isNewEvent = false) => {
     if (!tvCode) return;
     if (isNewEvent) eventIdRef.current += 1;
-    void updateTvSession(tvCode, { mode: 90, currentBall: ball, currentAnimalito: animalito, drawnBalls, status, voice: settings.voice, audioOutput: settings.audioOutput, lastEventId: eventIdRef.current, phraseId });
+    void updateTvSession(tvCode, { mode: 90, currentBall: ball, currentAnimalito: animalito, drawnBalls, status, voice: settings.voice, audioOutput: settings.audioOutput, lastEventId: eventIdRef.current, phraseId, audioEvent });
   }, [settings.audioOutput, settings.voice, tvCode]);
 
   useEffect(() => {
     if (!tvCode) return;
     const interval = setInterval(() => {
-      publishTv(game.state.currentBall, currentAnimalito, game.state.drawnBalls, game.state.status, null, false);
+      publishTv(game.state.currentBall, currentAnimalito, game.state.drawnBalls, game.state.status, null, null, false);
     }, 1000);
     return () => clearInterval(interval);
   }, [tvCode, game.state.currentBall, game.state.drawnBalls, game.state.status, currentAnimalito, publishTv]);
@@ -45,8 +45,8 @@ export function Game90({ settings, animalitosConfig }: { settings: AppSettings; 
     if (!ball) { setAutoPlaying(false); return; }
     const animalito = getSpokenAnimalito(ball, animalitosConfig);
     const drawnBalls = [...game.state.drawnBalls, ball];
-    const phraseId = settings.soundEnabled && settings.hebertoPhrasesEnabled ? await pickAfterBallPhraseId(settings.voice, settings.hebertoPhraseProbability / 100) : null;
-    publishTv(ball, animalito, drawnBalls, 'playing', phraseId, true);
+    const phraseId = settings.soundEnabled && settings.hebertoPhrasesEnabled ? await pickAfterBallPhraseId('cartesia_heberto', settings.hebertoPhraseProbability / 100) : null;
+    publishTv(ball, animalito, drawnBalls, 'playing', phraseId, 'ball', true);
     await speech.speakBall(ball, animalito);
     await speech.speakAfterBallPhrase(phraseId);
   }, [animalitosConfig, game, publishTv, settings.hebertoPhraseProbability, settings.hebertoPhrasesEnabled, settings.soundEnabled, settings.voice, speech]);
@@ -62,9 +62,10 @@ export function Game90({ settings, animalitosConfig }: { settings: AppSettings; 
     setAutoPlaying(false);
     game.claimBingo();
     game.pause();
-    publishTv(game.state.currentBall, currentAnimalito, game.state.drawnBalls, 'bingo_claimed', null, true);
+    const bingoPhraseId = await pickBingoWinPhraseId('cartesia_heberto');
+    publishTv(game.state.currentBall, currentAnimalito, game.state.drawnBalls, 'bingo_claimed', bingoPhraseId, 'bingo', true);
     
-    const playedPhrase = await speech.speakBingoWinPhrase();
+    const playedPhrase = await speech.speakBingoWinPhrase(bingoPhraseId);
     if (!playedPhrase) {
       await speech.speakText('Cantaron bingo. Pausamos para verificar si es real.');
     }
@@ -73,7 +74,7 @@ export function Game90({ settings, animalitosConfig }: { settings: AppSettings; 
   const resetGame = () => {
     setAutoPlaying(false);
     game.reset();
-    publishTv(null, '', [], 'idle', null, true);
+    publishTv(null, '', [], 'idle', null, null, true);
   };
 
   useAutoDraw(autoPlaying, settings.turboMode ? 3 : settings.drawIntervalSeconds, game.state.status === 'paused', () => draw());
