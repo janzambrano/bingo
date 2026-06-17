@@ -6,10 +6,11 @@ import { Game75 } from './pages/Game75';
 import { Game90 } from './pages/Game90';
 import { Home } from './pages/Home';
 import { LinkedTV } from './pages/LinkedTV';
+import { Manual } from './pages/Manual';
 import { Pwa } from './pages/Pwa';
 import { Settings } from './pages/Settings';
 
-export type Page = 'home' | 'game90' | 'game75' | 'cards' | 'settings' | 'pwa';
+export type Page = 'home' | 'game90' | 'game75' | 'cards' | 'settings' | 'pwa' | 'manual';
 
 function App() {
   const tvCode = window.location.pathname.replace('/', '').toUpperCase();
@@ -29,6 +30,7 @@ function App() {
           <button className={page === 'cards' ? 'active' : ''} onClick={() => setPage('cards')}>Cartones</button>
           <button className={page === 'settings' ? 'active' : ''} onClick={() => setPage('settings')}>Ajustes</button>
           <button className={page === 'pwa' ? 'active' : ''} onClick={() => setPage('pwa')}>PWA</button>
+          <button className={page === 'manual' ? 'active' : ''} onClick={() => setPage('manual')}>Manual</button>
         </nav>
       </header>
       <div style={{ display: page === 'home' ? 'block' : 'none' }}>
@@ -48,6 +50,9 @@ function App() {
       </div>
       <div style={{ display: page === 'pwa' ? 'block' : 'none' }}>
         <Pwa />
+      </div>
+      <div style={{ display: page === 'manual' ? 'block' : 'none' }}>
+        <Manual />
       </div>
     </div>
   );

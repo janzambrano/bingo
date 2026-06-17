@@ -11,6 +11,7 @@ export function Home({ navigate }: { navigate: (page: Page) => void }) {
         <button onClick={() => navigate('game75')}>Bingo 75</button>
         <button onClick={() => navigate('cards')}>Cartones</button>
         <button onClick={() => navigate('settings')}>Ajustes</button>
+        <button onClick={() => navigate('manual')}>Manual</button>
       </nav>
     </main>
   );

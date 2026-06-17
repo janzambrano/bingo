@@ -6,6 +6,7 @@ import './styles/history.css';
 import './styles/cards.css';
 import './styles/tv.css';
 import './styles/pwa.css';
+import './styles/manual.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

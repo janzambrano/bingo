@@ -10,6 +10,8 @@ export function LinkedTV({ code }: { code: string }) {
   const [offline, setOffline] = useState(false);
   const lastEventRef = useRef(0);
   const queueRef = useRef(Promise.resolve());
+  const fireworksAudioRef = useRef<AudioContext | null>(null);
+  const fireworksTimerRef = useRef<number | null>(null);
 
   // Desbloqueo silencioso al hacer cualquier interacción con la página de TV
   useEffect(() => {
@@ -41,6 +43,69 @@ export function LinkedTV({ code }: { code: string }) {
       });
   };
 
+  const stopFireworksAudio = () => {
+    if (fireworksTimerRef.current) {
+      window.clearInterval(fireworksTimerRef.current);
+      fireworksTimerRef.current = null;
+    }
+    if (fireworksAudioRef.current) {
+      void fireworksAudioRef.current.close();
+      fireworksAudioRef.current = null;
+    }
+  };
+
+  const playFireworkBurst = (context: AudioContext) => {
+    const duration = 0.95;
+    const buffer = context.createBuffer(1, context.sampleRate * duration, context.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let index = 0; index < data.length; index += 1) {
+      const progress = index / data.length;
+      data[index] = (Math.random() * 2 - 1) * Math.pow(1 - progress, 2.2);
+    }
+
+    const noise = context.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = context.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 820 + Math.random() * 900;
+    filter.Q.value = 0.75;
+
+    const gain = context.createGain();
+    const now = context.currentTime;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.42, now + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    const thump = context.createOscillator();
+    const thumpGain = context.createGain();
+    thump.type = 'sine';
+    thump.frequency.setValueAtTime(76 + Math.random() * 38, now);
+    thump.frequency.exponentialRampToValueAtTime(38, now + 0.22);
+    thumpGain.gain.setValueAtTime(0.34, now);
+    thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+
+    noise.connect(filter).connect(gain).connect(context.destination);
+    thump.connect(thumpGain).connect(context.destination);
+    noise.start(now);
+    noise.stop(now + duration);
+    thump.start(now);
+    thump.stop(now + 0.34);
+  };
+
+  const startFireworksAudio = async () => {
+    if (fireworksAudioRef.current) return;
+    const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextClass) return;
+    const context = new AudioContextClass();
+    fireworksAudioRef.current = context;
+    await context.resume().catch(() => undefined);
+    playFireworkBurst(context);
+    fireworksTimerRef.current = window.setInterval(() => {
+      if (fireworksAudioRef.current) playFireworkBurst(fireworksAudioRef.current);
+    }, 620);
+  };
+
   useEffect(() => {
     let active = true;
     const load = async () => {
@@ -65,6 +130,15 @@ export function LinkedTV({ code }: { code: string }) {
     playSessionAudio(session);
   }, [session]);
 
+  useEffect(() => {
+    if (session?.status === 'bingo_confirmed') {
+      void startFireworksAudio();
+      return () => stopFireworksAudio();
+    }
+    stopFireworksAudio();
+    return undefined;
+  }, [session?.status]);
+
   if (missing) {
     return <main className="tv-mode"><section className="panel"><h2>Enlace no encontrado</h2><p>Revisa el codigo o genera una nueva pantalla TV desde el telefono.</p></section></main>;
   }
@@ -84,7 +158,7 @@ export function LinkedTV({ code }: { code: string }) {
         <HistoryPanel balls={session?.drawnBalls ?? []} />
       </div>
       {isPossibleBingo && (
-        <section className="tv-bingo-overlay tv-bingo-review" aria-live="assertive">
+        <section className="tv-bingo-review" aria-live="assertive">
           <h1>Posible bingo</h1>
           <p>Juego pausado para confirmar ganador</p>
         </section>
