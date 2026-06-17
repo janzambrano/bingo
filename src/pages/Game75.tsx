@@ -23,6 +23,7 @@ export function Game75({ settings, animalitosConfig }: { settings: AppSettings; 
   const [tvCode, setTvCode] = useState<string | null>(null);
   const eventIdRef = useRef(0);
   const currentAnimalito = game.state.currentBall ? `${getBingo75Letter(game.state.currentBall)}-${game.state.currentBall}, ${getAnimalito(game.state.currentBall, animalitosConfig)}` : '';
+  const statusLabel = game.state.status === 'possible_bingo' ? 'Pausado por posible bingo' : game.state.status === 'bingo_confirmed' ? 'Bingo ganador confirmado' : null;
 
   useEffect(() => {
     let active = true;
@@ -66,14 +67,24 @@ export function Game75({ settings, animalitosConfig }: { settings: AppSettings; 
     if (game.state.drawnBalls.length === 0) return;
     setAutoPlaying(false);
     game.claimBingo();
-    game.pause();
     const bingoPhraseId = await pickBingoWinPhraseId('cartesia_heberto');
-    publishTv(game.state.currentBall, currentAnimalito, game.state.drawnBalls, 'bingo_claimed', bingoPhraseId, 'bingo', true);
+    publishTv(game.state.currentBall, currentAnimalito, game.state.drawnBalls, 'possible_bingo', bingoPhraseId, 'bingo', true);
     
     const playedPhrase = await speech.speakBingoWinPhrase(bingoPhraseId);
     if (!playedPhrase) {
       await speech.speakText('Cantaron bingo. Pausamos para verificar si es real.');
     }
+  };
+
+  const resumeAfterPossibleBingo = () => {
+    game.resume();
+    publishTv(game.state.currentBall, currentAnimalito, game.state.drawnBalls, 'playing', null, null, true);
+  };
+
+  const confirmBingo = () => {
+    setAutoPlaying(false);
+    game.confirmBingo();
+    publishTv(game.state.currentBall, currentAnimalito, game.state.drawnBalls, 'bingo_confirmed', null, 'bingo', true);
   };
 
   const resetGame = () => {
@@ -82,12 +93,13 @@ export function Game75({ settings, animalitosConfig }: { settings: AppSettings; 
     publishTv(null, '', [], 'idle', null, null, true);
   };
 
-  useAutoDraw(autoPlaying, settings.turboMode ? 3 : settings.drawIntervalSeconds, game.state.status === 'paused', () => draw());
+  useAutoDraw(autoPlaying, settings.turboMode ? 3 : settings.drawIntervalSeconds, game.state.status === 'paused' || game.state.status === 'possible_bingo' || game.state.status === 'bingo_confirmed', () => draw());
 
   return (
     <main className="game-layout">
       <BallDisplay ball={game.state.currentBall} animalito={currentAnimalito} recentBalls={game.state.drawnBalls} />
-      <ControlPanel status={game.state.status} autoPlaying={autoPlaying} onDraw={() => void draw()} onToggleAuto={() => setAutoPlaying((current) => !current)} onReset={resetGame} onRepeatAll={repeatFullHistory} onRepeatLast={() => game.state.currentBall && void speech.repeatLastBall(game.state.currentBall, getBingo75Letter(game.state.currentBall))} onBingo={() => void claimBingo()} />
+      {statusLabel && <div className="status-strip"><span>{statusLabel}</span></div>}
+      <ControlPanel status={game.state.status} autoPlaying={autoPlaying} onDraw={() => void draw()} onToggleAuto={() => setAutoPlaying((current) => !current)} onReset={resetGame} onRepeatAll={repeatFullHistory} onRepeatLast={() => game.state.currentBall && void speech.repeatLastBall(game.state.currentBall, getBingo75Letter(game.state.currentBall))} onBingo={() => void claimBingo()} onResume={resumeAfterPossibleBingo} onConfirmBingo={confirmBingo} />
       <div className="content-grid three"><BingoBoard75 drawnBalls={game.state.drawnBalls} /><HistoryPanel balls={game.state.drawnBalls} /><div className="side-stack"><PatternSelector selected={pattern} onSelect={setPattern} disabled={game.state.drawnBalls.length > 0} /><TvLinkPanel code={tvCode} mode={75} /></div></div>
     </main>
   );

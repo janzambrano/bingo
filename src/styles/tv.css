@@ -187,6 +187,107 @@
   font-weight: 1000;
 }
 
+.tv-bingo-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: clamp(0.6rem, 2vh, 1.4rem);
+  padding: clamp(1.5rem, 4vw, 4rem);
+  text-align: center;
+  color: white;
+}
+
+.tv-bingo-overlay h1 {
+  margin: 0;
+  font-size: clamp(4rem, 10vw, 12rem);
+  line-height: 0.9;
+  text-shadow: 0 10px 34px rgba(0, 0, 0, 0.34);
+}
+
+.tv-bingo-overlay p {
+  margin: 0;
+  max-width: 18ch;
+  font-size: clamp(1.5rem, 3vw, 3.8rem);
+  font-weight: 1000;
+  line-height: 1.05;
+}
+
+.tv-bingo-review {
+  background: radial-gradient(circle at 50% 20%, rgba(250, 204, 21, 0.95), rgba(249, 115, 22, 0.92) 38%, rgba(159, 18, 57, 0.94));
+}
+
+.tv-bingo-winner {
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, rgba(250, 204, 21, 0.96), rgba(225, 29, 72, 0.92) 44%, rgba(15, 118, 110, 0.96));
+}
+
+.tv-bingo-winner h1,
+.tv-bingo-winner p {
+  position: relative;
+  z-index: 2;
+}
+
+.fireworks,
+.fireworks span {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.fireworks span::before,
+.fireworks span::after {
+  content: "";
+  position: absolute;
+  width: clamp(0.35rem, 0.7vw, 0.9rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 -4.5rem #facc15,
+    3.2rem -3.2rem #22c55e,
+    4.5rem 0 #38bdf8,
+    3.2rem 3.2rem #fff,
+    0 4.5rem #facc15,
+    -3.2rem 3.2rem #22c55e,
+    -4.5rem 0 #38bdf8,
+    -3.2rem -3.2rem #fff;
+  animation: firework-burst 1.35s ease-out infinite;
+}
+
+.fireworks span::after {
+  transform: rotate(22deg);
+}
+
+.fireworks span:nth-child(1)::before,
+.fireworks span:nth-child(1)::after { left: 18%; top: 24%; animation-delay: 0s; }
+.fireworks span:nth-child(2)::before,
+.fireworks span:nth-child(2)::after { left: 78%; top: 24%; animation-delay: 0.18s; }
+.fireworks span:nth-child(3)::before,
+.fireworks span:nth-child(3)::after { left: 28%; top: 72%; animation-delay: 0.34s; }
+.fireworks span:nth-child(4)::before,
+.fireworks span:nth-child(4)::after { left: 68%; top: 68%; animation-delay: 0.48s; }
+.fireworks span:nth-child(5)::before,
+.fireworks span:nth-child(5)::after { left: 50%; top: 14%; animation-delay: 0.62s; }
+.fireworks span:nth-child(6)::before,
+.fireworks span:nth-child(6)::after { left: 50%; top: 82%; animation-delay: 0.78s; }
+
+@keyframes firework-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
 @media (max-width: 720px) {
   .tv-link-panel {
     width: 100%;

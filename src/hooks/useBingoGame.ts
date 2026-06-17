@@ -13,6 +13,7 @@ export const useBingoGame = (maxNumber: number) => {
     repeat: () => engine.repeatLastBall(),
     claimLine: () => { engine.claimLine(); sync(); },
     claimBingo: () => { engine.claimBingo(); sync(); },
+    confirmBingo: () => { engine.confirmBingo(); sync(); },
     finish: () => { engine.finishGame(); sync(); },
     progress: engine.calculateProgress(),
     noRepeats: engine.validateNoRepeatedBalls(),

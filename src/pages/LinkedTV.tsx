@@ -69,6 +69,9 @@ export function LinkedTV({ code }: { code: string }) {
     return <main className="tv-mode"><section className="panel"><h2>Enlace no encontrado</h2><p>Revisa el codigo o genera una nueva pantalla TV desde el telefono.</p></section></main>;
   }
 
+  const isPossibleBingo = session?.status === 'possible_bingo';
+  const isConfirmedBingo = session?.status === 'bingo_confirmed';
+
   return (
     <main className="tv-mode linked-tv">
       <div className="tv-code">Codigo {code}</div>
@@ -80,6 +83,26 @@ export function LinkedTV({ code }: { code: string }) {
         </div>
         <HistoryPanel balls={session?.drawnBalls ?? []} />
       </div>
+      {isPossibleBingo && (
+        <section className="tv-bingo-overlay tv-bingo-review" aria-live="assertive">
+          <h1>Posible bingo</h1>
+          <p>Juego pausado para confirmar ganador</p>
+        </section>
+      )}
+      {isConfirmedBingo && (
+        <section className="tv-bingo-overlay tv-bingo-winner" aria-live="assertive">
+          <div className="fireworks" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+          </div>
+          <h1>¡Bingo ganador!</h1>
+          <p>Tenemos ganador confirmado</p>
+        </section>
+      )}
     </main>
   );
 }

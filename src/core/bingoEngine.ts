@@ -1,4 +1,4 @@
-export type GameStatus = 'idle' | 'playing' | 'paused' | 'line_claimed' | 'bingo_claimed' | 'finished';
+export type GameStatus = 'idle' | 'playing' | 'paused' | 'line_claimed' | 'possible_bingo' | 'bingo_confirmed' | 'finished';
 
 export interface BingoState {
   maxNumber: number;
@@ -58,7 +58,7 @@ export class BingoEngine {
   }
 
   resumeGame(): void {
-    if (this.state.status === 'paused') this.state.status = 'playing';
+    if (this.state.status === 'paused' || this.state.status === 'possible_bingo') this.state.status = 'playing';
   }
 
   resetGame(): void {
@@ -74,7 +74,11 @@ export class BingoEngine {
   }
 
   claimBingo(): void {
-    if (this.state.drawnBalls.length > 0) this.state.status = 'bingo_claimed';
+    if (this.state.drawnBalls.length > 0) this.state.status = 'possible_bingo';
+  }
+
+  confirmBingo(): void {
+    if (this.state.drawnBalls.length > 0) this.state.status = 'bingo_confirmed';
   }
 
   finishGame(): void {
