@@ -10,6 +10,7 @@ export function LinkedTV({ code }: { code: string }) {
   const [offline, setOffline] = useState(false);
   const lastEventRef = useRef(0);
   const queueRef = useRef(Promise.resolve());
+  const fireworksPlayersRef = useRef<HTMLAudioElement[]>([]);
   const fireworksAudioRef = useRef<AudioContext | null>(null);
   const fireworksTimerRef = useRef<number | null>(null);
 
@@ -44,6 +45,11 @@ export function LinkedTV({ code }: { code: string }) {
   };
 
   const stopFireworksAudio = () => {
+    fireworksPlayersRef.current.forEach((audio) => {
+      audio.pause();
+      audio.currentTime = 0;
+    });
+    fireworksPlayersRef.current = [];
     if (fireworksTimerRef.current) {
       window.clearInterval(fireworksTimerRef.current);
       fireworksTimerRef.current = null;
@@ -94,7 +100,27 @@ export function LinkedTV({ code }: { code: string }) {
   };
 
   const startFireworksAudio = async () => {
-    if (fireworksAudioRef.current) return;
+    if (fireworksPlayersRef.current.length > 0 || fireworksAudioRef.current) return;
+
+    const tracks = [
+      { src: '/audio/effects/fireworks.mp3?v=1', volume: 0.72 },
+      { src: '/audio/effects/crowd-cheers.mp3?v=1', volume: 0.96 },
+    ];
+    const players = tracks.map(({ src, volume }) => {
+      const audio = new Audio(src);
+      audio.loop = true;
+      audio.volume = volume;
+      audio.preload = 'auto';
+      return audio;
+    });
+
+    const played = await Promise.all(players.map((audio) => audio.play().then(() => true).catch(() => false)));
+    const activePlayers = players.filter((_, index) => played[index]);
+    if (activePlayers.length > 0) {
+      fireworksPlayersRef.current = activePlayers;
+      return;
+    }
+
     const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextClass) return;
     const context = new AudioContextClass();
@@ -154,15 +180,15 @@ export function LinkedTV({ code }: { code: string }) {
       <div className="linked-tv-layout">
         <div className="linked-tv-current">
           <BallDisplay ball={session?.currentBall ?? null} animalito={session?.currentAnimalito ?? ''} label={`Bingo ${session?.mode ?? ''}`} recentBalls={session?.drawnBalls ?? []} />
+          {isPossibleBingo && (
+            <section className="tv-bingo-review" aria-live="assertive">
+              <h1>Posible bingo</h1>
+              <p>Juego pausado para confirmar ganador</p>
+            </section>
+          )}
         </div>
         <HistoryPanel balls={session?.drawnBalls ?? []} />
       </div>
-      {isPossibleBingo && (
-        <section className="tv-bingo-review" aria-live="assertive">
-          <h1>Posible bingo</h1>
-          <p>Juego pausado para confirmar ganador</p>
-        </section>
-      )}
       {isConfirmedBingo && (
         <section className="tv-bingo-overlay tv-bingo-winner" aria-live="assertive">
           <div className="fireworks" aria-hidden="true">

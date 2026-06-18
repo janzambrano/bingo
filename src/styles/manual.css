@@ -1,12 +1,13 @@
 .manual-page {
   display: grid;
-  gap: 1rem;
+  gap: 0.9rem;
+  width: min(1320px, calc(100% - 2rem));
 }
 
 .manual-hero {
   display: grid;
   align-items: end;
-  min-height: clamp(15rem, 34vh, 22rem);
+  min-height: clamp(11rem, 24vh, 16rem);
   padding: clamp(1.3rem, 4vw, 2.6rem);
   border-radius: 8px;
   color: white;
@@ -16,7 +17,7 @@
 
 .manual-hero h1 {
   margin: 0;
-  font-size: clamp(2.4rem, 8vw, 5.7rem);
+  font-size: clamp(2.3rem, 6.4vw, 5rem);
   line-height: 0.95;
 }
 
@@ -29,14 +30,15 @@
 
 .manual-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
 }
 
 .manual-card {
   display: grid;
-  gap: 0.7rem;
+  gap: 0.65rem;
+  width: 100%;
+  padding: clamp(1rem, 2vw, 1.4rem);
 }
 
 .manual-card h2 {
@@ -55,7 +57,7 @@
 .manual-card ul,
 .manual-card ol {
   display: grid;
-  gap: 0.45rem;
+  gap: 0.38rem;
   margin: 0;
   padding-left: 1.25rem;
   color: #344054;
@@ -66,10 +68,4 @@
 .manual-card strong {
   color: #101828;
   font-weight: 1000;
-}
-
-@media (max-width: 860px) {
-  .manual-grid {
-    grid-template-columns: 1fr;
-  }
 }
