@@ -1,6 +1,8 @@
 const canUseWebAudio = typeof window !== 'undefined' && ('AudioContext' in window || 'webkitAudioContext' in window);
 const audioBufferCache = new Map<string, Promise<AudioBuffer | null>>();
 let audioContext: AudioContext | null = null;
+let silentMediaAudio: HTMLAudioElement | null = null;
+let needsUnlock = true;
 
 export type LoopingAudioHandle = {
   stop: () => void;
@@ -33,23 +35,45 @@ const decodeAudioUrl = (url: string): Promise<AudioBuffer | null> => {
   return promise;
 };
 
-export const unlockAudioEngine = async (): Promise<boolean> => {
+const playActivationBuffer = (context: AudioContext) => {
+  const buffer = context.createBuffer(1, Math.max(1, Math.floor(context.sampleRate * 0.25)), context.sampleRate);
+  const source = context.createBufferSource();
+  const gain = context.createGain();
+  gain.gain.value = 0.00001;
+  source.buffer = buffer;
+  source.connect(gain).connect(context.destination);
+  source.start(0);
+};
+
+const keepSilentMediaSessionAlive = () => {
+  if (typeof Audio === 'undefined') return;
+  if (!silentMediaAudio) {
+    silentMediaAudio = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA');
+    silentMediaAudio.loop = true;
+    silentMediaAudio.volume = 0.001;
+    silentMediaAudio.preload = 'auto';
+  }
+  void silentMediaAudio.play().catch(() => undefined);
+};
+
+export const unlockAudioEngine = (): Promise<boolean> => {
   const context = getAudioContext();
-  if (!context) return false;
+  if (!context) return Promise.resolve(false);
 
   try {
-    if (context.state !== 'running') await context.resume();
+    const resumePromise = context.state === 'running' ? Promise.resolve() : context.resume();
+    keepSilentMediaSessionAlive();
 
-    const buffer = context.createBuffer(1, 1, context.sampleRate);
-    const source = context.createBufferSource();
-    const gain = context.createGain();
-    gain.gain.value = 0.0001;
-    source.buffer = buffer;
-    source.connect(gain).connect(context.destination);
-    source.start(0);
-    return context.state === 'running';
+    return resumePromise
+      .then(() => {
+        if (context.state !== 'running') return false;
+        playActivationBuffer(context);
+        needsUnlock = false;
+        return true;
+      })
+      .catch(() => false);
   } catch {
-    return false;
+    return Promise.resolve(false);
   }
 };
 
@@ -59,24 +83,29 @@ export const installAudioUnlockHandlers = (): (() => void) => {
   const unlock = () => {
     void unlockAudioEngine();
   };
+  const markNeedsUnlock = () => {
+    if (document.visibilityState === 'visible') needsUnlock = true;
+  };
   const options: AddEventListenerOptions = { capture: true, passive: true };
-  window.addEventListener('pointerdown', unlock, options);
   window.addEventListener('touchend', unlock, options);
   window.addEventListener('click', unlock, options);
   window.addEventListener('keydown', unlock, { capture: true });
+  window.addEventListener('focus', markNeedsUnlock);
+  document.addEventListener('visibilitychange', markNeedsUnlock);
 
   return () => {
-    window.removeEventListener('pointerdown', unlock, options);
     window.removeEventListener('touchend', unlock, options);
     window.removeEventListener('click', unlock, options);
     window.removeEventListener('keydown', unlock, { capture: true });
+    window.removeEventListener('focus', markNeedsUnlock);
+    document.removeEventListener('visibilitychange', markNeedsUnlock);
   };
 };
 
 export const playBufferedAudio = async (url: string, volume: number, rate = 1): Promise<boolean> => {
   const context = getAudioContext();
   if (!context) return false;
-  await unlockAudioEngine();
+  if (needsUnlock || context.state !== 'running') await unlockAudioEngine();
   if (context.state !== 'running') return false;
 
   const buffer = await decodeAudioUrl(url);
@@ -101,7 +130,7 @@ export const playBufferedAudio = async (url: string, volume: number, rate = 1): 
 export const startLoopingBufferedAudio = async (url: string, volume: number): Promise<LoopingAudioHandle | null> => {
   const context = getAudioContext();
   if (!context) return null;
-  await unlockAudioEngine();
+  if (needsUnlock || context.state !== 'running') await unlockAudioEngine();
   if (context.state !== 'running') return null;
 
   const buffer = await decodeAudioUrl(url);
