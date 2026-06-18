@@ -3,6 +3,7 @@ import { BallDisplay } from '../components/BallDisplay';
 import { HistoryPanel } from '../components/HistoryPanel';
 import { fetchTvSession, type TvSessionState } from '../services/tvSessionService';
 import { playAfterBallPhraseById, playBingoWinPhraseById, playLocalBallAudio } from '../services/localAudioService';
+import { installAudioUnlockHandlers, startLoopingBufferedAudio, type LoopingAudioHandle } from '../services/audioEngine';
 
 export function LinkedTV({ code }: { code: string }) {
   const [session, setSession] = useState<TvSessionState | null>(null);
@@ -11,6 +12,7 @@ export function LinkedTV({ code }: { code: string }) {
   const lastEventRef = useRef(0);
   const queueRef = useRef(Promise.resolve());
   const fireworksPlayersRef = useRef<HTMLAudioElement[]>([]);
+  const fireworksLoopHandlesRef = useRef<LoopingAudioHandle[]>([]);
   const fireworksAudioRef = useRef<AudioContext | null>(null);
   const fireworksTimerRef = useRef<number | null>(null);
 
@@ -30,6 +32,8 @@ export function LinkedTV({ code }: { code: string }) {
     };
   }, []);
 
+  useEffect(() => installAudioUnlockHandlers(), []);
+
   const playSessionAudio = (next: TvSessionState) => {
     queueRef.current = queueRef.current
       .catch(() => undefined)
@@ -45,6 +49,8 @@ export function LinkedTV({ code }: { code: string }) {
   };
 
   const stopFireworksAudio = () => {
+    fireworksLoopHandlesRef.current.forEach((handle) => handle.stop());
+    fireworksLoopHandlesRef.current = [];
     fireworksPlayersRef.current.forEach((audio) => {
       audio.pause();
       audio.currentTime = 0;
@@ -100,12 +106,18 @@ export function LinkedTV({ code }: { code: string }) {
   };
 
   const startFireworksAudio = async () => {
-    if (fireworksPlayersRef.current.length > 0 || fireworksAudioRef.current) return;
+    if (fireworksLoopHandlesRef.current.length > 0 || fireworksPlayersRef.current.length > 0 || fireworksAudioRef.current) return;
 
     const tracks = [
       { src: '/audio/effects/fireworks.mp3?v=1', volume: 0.72 },
       { src: '/audio/effects/crowd-cheers.mp3?v=1', volume: 0.96 },
     ];
+    const loopHandles = (await Promise.all(tracks.map((track) => startLoopingBufferedAudio(track.src, track.volume)))).filter(Boolean) as LoopingAudioHandle[];
+    if (loopHandles.length > 0) {
+      fireworksLoopHandlesRef.current = loopHandles;
+      return;
+    }
+
     const players = tracks.map(({ src, volume }) => {
       const audio = new Audio(src);
       audio.loop = true;

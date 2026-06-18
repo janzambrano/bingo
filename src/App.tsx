@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAnimalitosConfig } from './hooks/useAnimalitosConfig';
 import { useSettings } from './hooks/useSettings';
 import { Cards } from './pages/Cards';
@@ -9,6 +9,7 @@ import { LinkedTV } from './pages/LinkedTV';
 import { Manual } from './pages/Manual';
 import { Pwa } from './pages/Pwa';
 import { Settings } from './pages/Settings';
+import { installAudioUnlockHandlers } from './services/audioEngine';
 
 export type Page = 'home' | 'game90' | 'game75' | 'cards' | 'settings' | 'pwa' | 'manual';
 
@@ -17,6 +18,8 @@ function App() {
   const [page, setPage] = useState<Page>('home');
   const { settings, updateSettings } = useSettings();
   const { animalitosConfig } = useAnimalitosConfig();
+
+  useEffect(() => installAudioUnlockHandlers(), []);
 
   if (/^[A-Z0-9]{4}$/.test(tvCode)) return <LinkedTV code={tvCode} />;
 

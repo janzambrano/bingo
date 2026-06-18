@@ -1,4 +1,5 @@
 import { voiceById, type VoiceId } from '../data/voices';
+import { playBufferedAudio } from './audioEngine';
 
 const AUDIO_VERSION = 'v5';
 const canUseAudio = typeof Audio !== 'undefined';
@@ -10,10 +11,13 @@ let bingoWinPhrasesPromise: Promise<AfterBallPhrase[]> | null = null;
 
 const withCacheBuster = (url: string) => `${url}?audio=${AUDIO_VERSION}`;
 
-const playUrl = (url: string, volume: number, rate = 1.0): Promise<boolean> => {
+const playUrl = async (url: string, volume: number, rate = 1.0): Promise<boolean> => {
   if (!canUseAudio) return Promise.resolve(false);
+  const resolvedUrl = withCacheBuster(url);
+  if (await playBufferedAudio(resolvedUrl, volume, rate)) return true;
+
   return new Promise((resolve) => {
-    const audio = new Audio(withCacheBuster(url));
+    const audio = new Audio(resolvedUrl);
     activeAudios.add(audio);
     const release = () => activeAudios.delete(audio);
     audio.preload = 'auto';
